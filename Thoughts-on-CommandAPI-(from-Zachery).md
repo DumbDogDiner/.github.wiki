@@ -4,18 +4,30 @@ Read the documentation carefully, because if you're anything like me you'll some
 Be sure to call CommandAPI's `onLoad()` and `onEnable()` methods in your plugin.
 
 # Registering Commands
-The documentation states that you have to load your commands in the `onLoad()` void, this is not true, just call `CommandAPI.onEnable(plugin)` after registering your commands in your plugin's `onEnable()` void.
+The documentation states that you have to load your commands in the `onLoad()` method, this is not true, just call `CommandAPI.onEnable(plugin)` after registering your commands in your plugin's `onEnable()` method.
 
 **NOTE**: CommandAPI does **not** support `/reload`, you must restart your server to register your commands.
 
 # Building Commands
-Personally, I prefer the builder style rather than class, so that's what I am using here. Building commands is pretty straight forward, the only issue I ran into was trying to use the lambda function. My problem was that I did not specify which interface the lambda was meant to use, and it was simply solved by changing `executesPlayer { player, _ -> }` to `executesPlayer(PlayerCommandExecutor { player, _ -> })`
+I prefer the builder style rather than class, so that's what I will be using in the example below. Building commands is pretty straight forward - the only issue I ran into was trying to use the lambda function. I did not specify which interface the lambda was meant to use, which can be solved simply defining the interface explicitly: 
+```kotlin
+executesPlayer { player, _ -> }
+// into
+executesPlayer(PlayerCommandExecutor { player, _ -> })
+```
 
 # Subcommands
-These are really simple, just call `withSubcommand` on your command and make your Subcommand, it'll even do the tab complete for you.
+These are really simple, just call `withSubcommand` on your command and write the code for your subcommand.
+
+```kotlin
+CommandAPICommand("ping")
+    .withSubcommand(
+        CommandAPICommand("boop").executesPlayer(PlayerCommandExecutor { player, _ -> player.sendMessage("boop!") })
+    ).executesPlayer(PlayerCommandExecutor { player, _ -> player.sendMessage("pong!") })
+```
 
 # Arguments
-I think this is by far my favorite feature from this API, it does all the syntax highlighting and checks for you, even tab completion. If there is not an argument type that you want, make one! It's stupid easy...
+This is by far my favorite feature of this API - it does all the syntax highlighting, checks, and tab completion automatically. If there isn't an argument for a given type, you can add one! It's stupid easy...
 I made this, so I could have tab completion for all of Bukkit's registered commands and filter them if the sender does not have permission to execute them.
 
 <details>
